@@ -1,0 +1,44 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "id.gereja.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "id.gereja.app"   // ganti sebelum upload ke Play Store, mis. id.gbijakarta.app
+        minSdk 24                        // Android 7.0+
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    // Tanda tangan rilis: isi file keystore.properties (lihat README). Kalau tidak ada,
+    // build release tetap jalan tapi pakai kunci debug (cukup untuk dibagikan langsung, bukan Play Store).
+    def ksFile = rootProject.file("keystore.properties")
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                def p = new Properties()
+                ksFile.withInputStream { p.load(it) }
+                storeFile rootProject.file(p["storeFile"])
+                storePassword p["storePassword"]
+                keyAlias p["keyAlias"]
+                keyPassword p["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
